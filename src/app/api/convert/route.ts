@@ -37,14 +37,19 @@ export async function POST(request: NextRequest) {
 
   let browser;
   try {
+    console.log("[convert] Launching browser...");
     browser = await launchBrowser();
+    console.log("[convert] Browser launched, creating page...");
     const page = await browser.newPage();
+    console.log("[convert] Setting content...");
     await page.setContent(htmlDocument, { waitUntil: "load" });
+    console.log("[convert] Generating PDF...");
     const pdfBuffer = await page.pdf({
       format: "a4",
       printBackground: true,
       preferCSSPageSize: true,
     });
+    console.log("[convert] PDF generated, size:", pdfBuffer.length);
 
     return new NextResponse(new Uint8Array(pdfBuffer), {
       status: 200,

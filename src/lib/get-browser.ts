@@ -57,13 +57,18 @@ export async function launchBrowser(): Promise<Browser> {
 
   if (isServerless) {
     try {
+      console.log("[launchBrowser] Detected serverless environment, using @sparticuz/chromium");
       const chromiumModule = await import("@sparticuz/chromium");
       // CJS/ESM interop: require() returns class directly, import() returns { default: class }
       const Chromium = chromiumModule.default ?? chromiumModule;
+      console.log("[launchBrowser] Getting executable path...");
+      const execPath = await Chromium.executablePath();
+      console.log("[launchBrowser] Executable path:", execPath);
+      console.log("[launchBrowser] Launching browser...");
       return puppeteer.launch({
         args: puppeteer.defaultArgs({ args: Chromium.args, headless: "shell" }),
         defaultViewport: null,
-        executablePath: await Chromium.executablePath(),
+        executablePath: execPath,
         headless: "shell",
       });
     } catch (e) {
