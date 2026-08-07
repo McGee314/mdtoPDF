@@ -57,12 +57,16 @@ export async function launchBrowser(): Promise<Browser> {
 
   if (isServerless) {
     try {
-      console.log("[launchBrowser] Detected serverless environment, using @sparticuz/chromium");
-      const chromiumModule = await import("@sparticuz/chromium");
+      console.log("[launchBrowser] Detected serverless environment, using @sparticuz/chromium-min");
+      const chromiumModule = await import("@sparticuz/chromium-min");
       // CJS/ESM interop: require() returns class directly, import() returns { default: class }
       const Chromium = chromiumModule.default ?? chromiumModule;
+      
+      // @sparticuz/chromium-min doesn't include brotli files. Download from GitHub releases.
+      const chromiumPackUrl = "https://github.com/Sparticuz/chromium/releases/download/v147.0.0/chromium-v147.0.0-pack.x64.tar";
+
       console.log("[launchBrowser] Getting executable path...");
-      const execPath = await Chromium.executablePath();
+      const execPath = await Chromium.executablePath(chromiumPackUrl);
       console.log("[launchBrowser] Executable path:", execPath);
       console.log("[launchBrowser] Launching browser...");
       return puppeteer.launch({

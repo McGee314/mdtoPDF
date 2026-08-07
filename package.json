@@ -10,7 +10,7 @@
     "setup:chromium": "npx @puppeteer/browsers install chromium@latest --path .cache/chromium"
   },
   "dependencies": {
-    "@sparticuz/chromium": "^147.0.0",
+    "@sparticuz/chromium-min": "^147.0.0",
     "marked": "^18.0.7",
     "next": "16.2.12",
     "puppeteer-core": "^24.43.1",
