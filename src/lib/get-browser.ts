@@ -44,20 +44,31 @@ async function findLocalChromePath(): Promise<string> {
 // environment we use @sparticuz/chromium's prebuilt binary via puppeteer-core. Locally,
 // bundling that Linux binary is unnecessary and won't run on macOS/Windows, so we point
 // puppeteer-core at a locally installed Chrome/Chromium build instead.
-const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
 
 export async function launchBrowser(): Promise<Browser> {
   const puppeteer = await import("puppeteer-core");
 
+  const isServerless = Boolean(
+    process.env.VERCEL ||
+    process.env.VERCEL_ENV ||
+    process.env.AWS_LAMBDA_FUNCTION_NAME ||
+    process.env.AWS_EXECUTION_ENV
+  );
+
   if (isServerless) {
-    const chromiumModule = await import("@sparticuz/chromium");
-    const Chromium = chromiumModule.default ?? chromiumModule;
-    return puppeteer.launch({
-      args: Chromium.args,
-      defaultViewport: null,
-      executablePath: await Chromium.executablePath(),
-      headless: true,
-    });
+    try {
+      const chromiumModule = await import("@sparticuz/chromium");
+      const Chromium = chromiumModule.default ?? chromiumModule;
+      return puppeteer.launch({
+        args: Chromium.args,
+        defaultViewport: null,
+        executablePath: await Chromium.executablePath(),
+        headless: true,
+      });
+    } catch (e) {
+      console.warn("@sparticuz/chromium failed:", e);
+      throw e;
+    }
   }
 
   return puppeteer.launch({
