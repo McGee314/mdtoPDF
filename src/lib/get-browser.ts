@@ -52,9 +52,10 @@ export async function launchBrowser(): Promise<Browser> {
   if (isServerless) {
     const chromium = (await import("@sparticuz/chromium")).default;
     return puppeteer.launch({
-      args: puppeteer.defaultArgs({ args: chromium.args, headless: "shell" }),
+      args: chromium.args,
+      defaultViewport: null,
       executablePath: await chromium.executablePath(),
-      headless: "shell",
+      headless: true,
     });
   }
 
