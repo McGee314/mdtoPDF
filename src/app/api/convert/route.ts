@@ -55,9 +55,10 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("PDF generation failed:", error);
+    const message = error instanceof Error ? error.message : String(error);
+    console.error("PDF generation failed:", message, error);
     return NextResponse.json(
-      { error: "Failed to generate PDF. Please try again." },
+      { error: `Failed to generate PDF: ${message}` },
       { status: 500 }
     );
   } finally {
