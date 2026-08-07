@@ -58,12 +58,13 @@ export async function launchBrowser(): Promise<Browser> {
   if (isServerless) {
     try {
       const chromiumModule = await import("@sparticuz/chromium");
+      // CJS/ESM interop: require() returns class directly, import() returns { default: class }
       const Chromium = chromiumModule.default ?? chromiumModule;
       return puppeteer.launch({
-        args: Chromium.args,
+        args: puppeteer.defaultArgs({ args: Chromium.args, headless: "shell" }),
         defaultViewport: null,
         executablePath: await Chromium.executablePath(),
-        headless: true,
+        headless: "shell",
       });
     } catch (e) {
       console.warn("@sparticuz/chromium failed:", e);
